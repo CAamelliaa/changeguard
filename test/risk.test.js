@@ -68,3 +68,33 @@ test('riskBand thresholds', () => {
   assert.equal(riskBand(60), 'HIGH');
   assert.equal(riskBand(80), 'CRITICAL');
 });
+
+test('clamp handles non-numeric and oversize', () => {
+  const a = scoreChangeRisk({ openIncidentCount: 'nope', similarFailureCount: 999 });
+  assert.equal(a.factors.find((f) => f.id === 'openIncidents'), undefined);
+  assert.ok(a.score <= 100);
+});
+
+test('security label triggers sensitivity without flag', () => {
+  const a = scoreChangeRisk({ labels: ['auth', 'backend'], priority: 'low' });
+  assert.ok(a.factors.some((f) => f.id === 'securitySensitive'));
+});
+
+test('formatRiskBrief sorts factors by magnitude', () => {
+  const assessment = scoreChangeRisk({
+    priority: 'highest',
+    openIncidentCount: 3,
+    hasRollbackPlan: true,
+  });
+  const brief = formatRiskBrief({
+    issueKey: 'OPS-42',
+    summary: 'Deploy edge ACL',
+    assessment,
+    related: { openIncidentCount: 3, similarFailureCount: 0 },
+  });
+  assert.match(brief, /OPS-42/);
+  assert.match(brief, /Top factors:/);
+  const topIdx = brief.indexOf('Top factors:');
+  const checklistIdx = brief.indexOf('Checklist:');
+  assert.ok(topIdx < checklistIdx);
+});

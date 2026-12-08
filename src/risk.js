@@ -129,10 +129,14 @@ function recommendationFor(band, ctx) {
       return ctx.openIncidents > 0
         ? 'Hold deploy until open incidents are mitigated or explicitly waived; require rollback drill and on-call coverage.'
         : 'Proceed only with senior review, staged rollout, and live rollback owner.';
-    case 'MEDIUM':
-      return !ctx.hasRollbackPlan || !ctx.hasTestEvidence
-        ? 'Proceed with caution: attach rollback steps and test evidence before production change window.'
+    case 'MEDIUM': {
+      const gaps = [];
+      if (!ctx.hasRollbackPlan) gaps.push('rollback steps');
+      if (!ctx.hasTestEvidence) gaps.push('test evidence');
+      return gaps.length
+        ? `Proceed with caution: attach ${gaps.join(' and ')} before production change window.`
         : 'Proceed in a controlled window with monitoring and a named rollback owner.';
+    }
     default:
       return 'Low residual risk for a standard change window; keep monitoring alerts enabled.';
   }

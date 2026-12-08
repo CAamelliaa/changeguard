@@ -23,15 +23,21 @@ ChangeGuard is a Forge Rovo Agent (and MCP tool server) for software/ops teams. 
 Built entirely as an Atlassian Forge app integrating Jira + Rovo. Uses `rovo:agent` with multiple `action` modules backed by Forge functions (`@forge/api` → Jira). The same actions are exposed through `rovo:mcp` for Studio/custom agents and (optionally) external MCP clients.
 
 ## Installation / Access
-- Installation link: _(paste forge share link)_
-- App ID: _(paste ari:cloud:ecosystem::app/...)_
+- Installation link: _(paste forge share link — blocked until `forge login`)_
+- App ID: _(paste ari:cloud:ecosystem::app/... after register)_
 - Site notes for judges: enable Rovo; open a Jira issue → Chat → ChangeGuard
 
 ## Demo video
 _(YouTube public URL, under 5 minutes)_
 
 ## Repo
-_(public GitHub URL)_
+https://github.com/CAamelliaa/changeguard
 
 ## AI disclosure (short)
-Agent orchestration uses Atlassian Rovo. Risk scoring is deterministic TypeScript/JavaScript in-repo (`src/risk.js`). No third-party paid LLM API keys are required for core demos.
+Agent orchestration uses Atlassian Rovo. Risk scoring is deterministic JavaScript in-repo (`src/risk.js`, unit-tested). No third-party paid LLM API keys are required for core demos.
+
+## Local verification (no Atlassian login)
+```bash
+npm test   # 5/5 passing
+npm run lint
+```

@@ -64,6 +64,14 @@ docs/SUBMISSION.md
 .env.example
 ```
 
+## Offline risk-brief demo
+
+```bash
+npm run demo:brief
+```
+
+Prints a sample ChangeGuard brief using only `src/risk.js` (no Jira / Forge).
+
 ## Local checks (no Atlassian login)
 
 ```bash
