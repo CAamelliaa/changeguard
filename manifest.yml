@@ -1,0 +1,284 @@
+modules:
+  rovo:agent:
+    - key: changeguard-agent
+      name: ChangeGuard
+      description: SRE change/deploy risk assistant for Jira — scores risk from incidents, similar failures, and issue context.
+      icon: resource:static-assets;icons/changeguard.svg
+      prompt: resource:agent-resource;prompts/changeguard.txt
+      conversationStarters:
+        - Assess change risk for this issue
+        - Show related open incidents
+        - Find similar past failures
+        - Post a ChangeGuard risk brief comment
+        - Create follow-up checklist tasks
+      actions:
+        - get-issue-context
+        - find-related-incidents
+        - find-similar-changes
+        - assess-change-risk
+        - post-risk-brief
+        - create-followup-checklist
+      followUpPrompt: Suggest a concise next step such as posting the brief, digging into an incident, or creating checklist tasks.
+
+  rovo:mcp:
+    - key: changeguard-mcp
+      name: ChangeGuard MCP
+      tools:
+        - get-issue-context
+        - find-related-incidents
+        - find-similar-changes
+        - assess-change-risk
+        - post-risk-brief
+        - create-followup-checklist
+
+  action:
+    - key: get-issue-context
+      name: Get issue context
+      function: getIssueContext
+      actionVerb: GET
+      description: |
+        Fetch a Jira issue's summary, status, priority, type, labels, and linked issue keys.
+        Use when you need the current ticket details before assessing change risk.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: false
+          description: Jira issue key such as OPS-123. If omitted, uses the issue from the current Jira context when available.
+
+    - key: find-related-incidents
+      name: Find related incidents
+      function: findRelatedIncidents
+      actionVerb: GET
+      description: |
+        List open incidents and high-priority bugs in a Jira project that may block or elevate change risk.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Jira project key such as OPS. If omitted, uses the project from the current Jira context.
+        maxResults:
+          title: Max results
+          type: integer
+          required: false
+          description: Maximum issues to return (default 15).
+
+    - key: find-similar-changes
+      name: Find similar changes
+      function: findSimilarChanges
+      actionVerb: GET
+      description: |
+        Search the project for issues similar to the current change by keywords from the summary or user-provided terms.
+        Highlights failure-like matches (incidents, bugs, outages, rollbacks).
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: false
+          description: Issue to derive keywords from when keywords are not provided.
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Jira project key to search within.
+        keywords:
+          title: Keywords
+          type: string
+          required: false
+          description: Space-separated search keywords. Optional if issueKey/context provides a summary.
+        maxResults:
+          title: Max results
+          type: integer
+          required: false
+          description: Maximum issues to return (default 10).
+
+    - key: assess-change-risk
+      name: Assess change risk
+      function: assessChangeRisk
+      actionVerb: GET
+      description: |
+        Compute a 0-100 change/deploy risk score and recommendation using issue fields plus open incidents and similar failures.
+        Prefer this as the primary tool for go / no-go guidance.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: false
+          description: Target Jira issue key.
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Project key used when hydrating incidents/similar failures.
+        priority:
+          title: Priority override
+          type: string
+          required: false
+          description: Optional priority override such as High or Highest.
+        issueType:
+          title: Issue type override
+          type: string
+          required: false
+          description: Optional issue type override such as Change or Incident.
+        openIncidentCount:
+          title: Open incident count
+          type: integer
+          required: false
+          description: Optional override; if omitted the action queries Jira when possible.
+        similarFailureCount:
+          title: Similar failure count
+          type: integer
+          required: false
+          description: Optional override for similar past failures.
+        linkedBlockerCount:
+          title: Linked blocker count
+          type: integer
+          required: false
+          description: Optional override for linked issue pressure.
+        hasRollbackPlan:
+          title: Has rollback plan
+          type: boolean
+          required: false
+          description: True if a rollback plan is documented.
+        hasTestEvidence:
+          title: Has test evidence
+          type: boolean
+          required: false
+          description: True if tests/canary evidence is attached.
+        touchesProduction:
+          title: Touches production
+          type: boolean
+          required: false
+          description: True if the change affects production (default true).
+        securitySensitive:
+          title: Security sensitive
+          type: boolean
+          required: false
+          description: True if auth, PII, PCI, or compliance-sensitive.
+
+    - key: post-risk-brief
+      name: Post risk brief comment
+      function: postRiskBrief
+      actionVerb: CREATE
+      description: |
+        Post a ChangeGuard risk brief as a comment on the target Jira issue.
+        Only use when the user asks to publish or confirm posting the brief.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: false
+          description: Issue to comment on.
+        brief:
+          title: Brief text
+          type: string
+          required: false
+          description: Optional pre-rendered brief. If omitted, assess-change-risk is run first.
+        hasRollbackPlan:
+          title: Has rollback plan
+          type: boolean
+          required: false
+          description: Passed through to scoring when brief is generated.
+        hasTestEvidence:
+          title: Has test evidence
+          type: boolean
+          required: false
+          description: Passed through to scoring when brief is generated.
+        touchesProduction:
+          title: Touches production
+          type: boolean
+          required: false
+          description: Passed through to scoring when brief is generated.
+        securitySensitive:
+          title: Security sensitive
+          type: boolean
+          required: false
+          description: Passed through to scoring when brief is generated.
+
+    - key: create-followup-checklist
+      name: Create follow-up checklist
+      function: createFollowupChecklist
+      actionVerb: CREATE
+      description: |
+        Create Jira tasks from the ChangeGuard checklist for the assessed risk band.
+        Only use when the user asks to create follow-up work items.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: false
+          description: Parent/context issue key.
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Project where checklist tasks are created.
+        maxItems:
+          title: Max items
+          type: integer
+          required: false
+          description: Maximum checklist tasks to create (default 5).
+        asSubtasks:
+          title: Create as subtasks
+          type: boolean
+          required: false
+          description: If true, attempt to create subtasks under issueKey; falls back to normal tasks if unsupported.
+        hasRollbackPlan:
+          title: Has rollback plan
+          type: boolean
+          required: false
+          description: Influences generated checklist via scoring.
+        hasTestEvidence:
+          title: Has test evidence
+          type: boolean
+          required: false
+          description: Influences generated checklist via scoring.
+        touchesProduction:
+          title: Touches production
+          type: boolean
+          required: false
+          description: Influences scoring.
+        securitySensitive:
+          title: Security sensitive
+          type: boolean
+          required: false
+          description: Influences scoring.
+
+  function:
+    - key: getIssueContext
+      handler: index.getIssueContext
+    - key: findRelatedIncidents
+      handler: index.findRelatedIncidents
+    - key: findSimilarChanges
+      handler: index.findSimilarChanges
+    - key: assessChangeRisk
+      handler: index.assessChangeRisk
+    - key: postRiskBrief
+      handler: index.postRiskBrief
+    - key: createFollowupChecklist
+      handler: index.createFollowupChecklist
+
+resources:
+  - key: static-assets
+    path: static
+  - key: agent-resource
+    path: resource/agent
+
+app:
+  runtime:
+    name: nodejs24.x
+  # Replace via `forge register` / `forge create` — do not invent a production ARI.
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  rovo:
+    tag: chgguard
+    description: Jira change/deploy risk scoring with incidents and similar-failure context
+    keywords:
+      - change-risk
+      - deploy
+      - incidents
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work

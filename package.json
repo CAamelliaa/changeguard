@@ -1,0 +1,19 @@
+{
+  "name": "changeguard",
+  "version": "0.1.0",
+  "description": "ChangeGuard \u2014 Forge Rovo Agent + MCP tools for change/deploy risk assessment in Jira (Codegeist 2026)",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node --check src/index.js && node --check src/risk.js && node --check src/jira.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0"
+  },
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module"
+}
