@@ -38,6 +38,6 @@ Agent orchestration uses Atlassian Rovo. Risk scoring is deterministic JavaScrip
 
 ## Local verification (no Atlassian login)
 ```bash
-npm test   # 5/5 passing
+npm test   # offline unit tests (no Forge login)
 npm run lint
 ```

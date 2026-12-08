@@ -21,13 +21,20 @@ export function resolveProjectKey(payload, explicitKey) {
 }
 
 export async function searchIssues(jql, maxResults = 20, fields = ['summary', 'status', 'priority', 'issuetype', 'labels', 'assignee', 'updated']) {
-  const params = new URLSearchParams({
-    jql,
-    maxResults: String(maxResults),
-    fields: fields.join(','),
-  });
-  const response = await api.asApp().requestJira(route`/rest/api/3/search?${params.toString()}`, {
-    headers: { Accept: 'application/json' },
+  // Legacy GET /rest/api/3/search was removed (HTTP 410). Use enhanced search.
+  // POST body must list fields explicitly: /search/jql defaults to id-only.
+  const capped = Math.max(1, Math.min(50, Math.trunc(Number(maxResults)) || 20));
+  const response = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      jql,
+      maxResults: capped,
+      fields,
+    }),
   });
   if (!response.ok) {
     const text = await response.text();

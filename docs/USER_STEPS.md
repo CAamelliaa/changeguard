@@ -42,8 +42,8 @@
 3. 粘贴安装链接、YouTube、仓库、说明（可参考 `docs/SUBMISSION.md`）。
 4. **Marketplace** 奖金需上架或提交 listing ticket——可选，时间紧可跳过。
 
-## E. GitHub 公开仓
+## E. GitHub 公开仓（已完成）
 
-若尚未有空仓：在 GitHub 用户 **CAamelliaa** 下新建空仓库（例如 `changeguard`），把 URL 发回给 PrizeHunter，即可推送本目录（已 `.gitignore` 掉 `.env`）。
+公开仓已创建并推送：https://github.com/CAamelliaa/changeguard
 
-当前执行环境：`gh` 未登录；Cursor GitHub MCP **不能创建** GitHub 仓库，只能在已有仓上协作。
+仍需你完成的只有 Atlassian / Forge 登录、注册真实 App ID、部署、安装链接、公开演示视频和 Devpost 提交（见 A–D）。本环境未执行 `forge login`。
